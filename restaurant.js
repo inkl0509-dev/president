@@ -25,7 +25,8 @@ const RS = {
     harbour: { name: 'Malé — harbour food court unit', rent: 25500, extra: 3400, sqft: 640, seats: 32, traffic: 130, tourist: .1, note: 'MVR 40 per sq ft + MVR 5.30 per sq ft maintenance' },
     hulhumale: { name: 'Hulhumalé — near Central Park', rent: 30000, sqft: 800, seats: 45, traffic: 100, tourist: .1, note: 'growing families; weekend crowds' },
     maafushi: { name: 'Maafushi — guesthouse island café', rent: 18000, sqft: 600, seats: 30, traffic: 80, tourist: .7, note: 'mostly tourists — strong in Dec–Apr, quiet in the monsoon' },
-    addu: { name: 'Addu City — Hithadhoo', rent: 14000, sqft: 900, seats: 40, traffic: 70, tourist: .05, note: 'low rent, smaller market' },
+    addu: { name: 'Addu City — Hithadhoo', rent: 14000, sqft: 900, seats: 40, traffic: 70, tourist: .05, freight: 1.04, note: 'low rent, smaller market; goods shipped from Malé cost a bit more' },
+    fuvahmulah: { name: 'Fuvahmulah City — near the harbour', rent: 12000, sqft: 850, seats: 36, traffic: 62, tourist: .3, freight: 1.07, note: 'one-island city; tiger-shark divers bring guests; fresh tuna on the doorstep but rice, flour and chicken come by cargo boat' },
   },
   fitouts: {
     basic: { name: 'Basic', cost: 280000, q: 55, kwh: 0 },
@@ -111,7 +112,9 @@ const Restaurant = (() => {
             menu: RS.menu.map(x => ({ id: x.id, price: x.price, on: true })), staff: [], marketing: 3000, delivery: false, hyg: 70,
             hist: [], yearProfit: 0, yearMonths: 0, events: [], doneTurn: S.turn, done: Math.min(5, Clock.month ? 0 : 0), mood: 70, opened: monthName(Clock.month ? Clock.month() : 0).join(' ') };
           // a sensible starting team
-          [['chef', true], ['cook', true], ['cook', true], ['waiter', false], ['waiter', true], ['waiter', true], ['cashier', false], ['cleaner', true]].forEach(([role, foreign]) => R().staff.push({ role, foreign }));
+          // smaller island markets start leaner (one cook and one waiter fewer)
+          const small = RS.locations[o.loc].traffic < 75;
+          [['chef', true], ['cook', true], ...(small ? [] : [['cook', true]]), ['waiter', false], ['waiter', true], ...(small ? [] : [['waiter', true]]), ['cashier', false], ['cleaner', true]].forEach(([role, foreign]) => R().staff.push({ role, foreign }));
           if (ownerBusy()) R().staff.push({ role: 'manager', foreign: false });
           R().done = S.phase === 'govern' ? Clock.month() : 0;
           news(`${S.player.name} opens a restaurant in ${RS.locations[o.loc].name.split(' — ')[0]}`);
@@ -151,7 +154,8 @@ const Restaurant = (() => {
     let sales = 0, food = 0; const sold = {};
     items.forEach(x => {
       const p = r.menu.find(m => m.id === x.id).price, w = x.pop * Math.pow(p / x.price, -1.3) / wsum, n = custMonth * 1.6 * w;
-      sold[x.id] = Math.round(n); sales += n * p; food += n * x.cost * (r.fishSpike && ['mashuni', 'garudhiya', 'masriha', 'reeffish'].includes(x.id) ? 1.25 : 1);
+      sold[x.id] = Math.round(n); sales += n * p; const fishy = ['mashuni', 'garudhiya', 'masriha', 'reeffish'].includes(x.id);
+      food += n * x.cost * (r.fishSpike && fishy ? 1.25 : 1) * (L.freight ? (fishy ? (r.loc === 'fuvahmulah' ? .95 : 1) : L.freight) : 1);
     });
     if (r.fishSpike) ev.push('🐟 Tuna and reef fish prices up 25% this month');
     food *= 1.04;   // waste & spoilage
@@ -191,6 +195,10 @@ const Restaurant = (() => {
         () => { r.rep = clamp(r.rep + 6); return '📱 A food blogger praised your garudhiya — reputation up.'; },
         () => { const i = r.staff.findIndex(s => s.role === 'cook' || s.role === 'waiter'); if (i >= 0 && r.mood < 65) { const s = r.staff.splice(i, 1)[0]; return `👋 A ${RS.roles[s.role].name.toLowerCase()} quit for a resort job. Hire a replacement in the Staff tab.`; } return '🙂 Staff are settled this month.'; },
         () => { r.fixCost = 12000; return '🧊 The walk-in freezer compressor failed — repair MVR 12,000.'; },
+        ...(r.loc === 'fuvahmulah' ? [
+          () => { r.fixCost = 5000; return '🚢 Rough seas delayed the cargo boat from Malé — emergency stock bought locally at higher prices (MVR 5,000).'; },
+          () => { r.rep = clamp(r.rep + 4); return '🦈 A tiger-shark dive group made your place their after-dive spot — reputation up.'; },
+        ] : []),
       ];
       ev.push(pick(pool)());
     }
