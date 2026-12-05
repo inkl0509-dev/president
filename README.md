@@ -189,7 +189,7 @@ The debate pool now has many more questions, plus country questions (Maldives: M
 
 ## 🍽️ Restaurant (Maldives, MVR)
 
-Many Maldivian politicians also own a business. When you play the Maldives, you can open a restaurant at the start of the campaign. It then trades every month of game time.
+Many Maldivian politicians also own a business. When you play the Maldives, tap the glowing **🍽️ Restaurant** button next to *End week* (or ☰ Menu → My restaurant business) to open one. It then trades every month of game time.
 
 - **Opening:** pick a location (Malé Majeedhee Magu, a Malé harbour food-court unit, Hulhumalé, a Maafushi guesthouse island, Addu City or Fuvahmulah City), a fit-out and an optional 9% SME bank loan. You start with MVR 450,000 of savings.
 - **Fuvahmulah:** the lowest rent (MVR 12,000) and a smaller market, with tiger-shark divers bringing extra guests. Local fresh tuna is about 5% cheaper, but rice, flour and chicken cost about 7% more because they come by cargo boat from Malé. Two local events: rough seas delaying the cargo boat, and a dive group adopting your café. Addu and Fuvahmulah start with a leaner team (one cook and one waiter fewer).

@@ -19,6 +19,7 @@ const Guide = (() => {
         <li><b>Debate</b> in the middle of the campaign — your answers move voter groups.</li>
         <li><b>Election night</b> — results come in region by region.</li>
         <li><b>Govern</b> in half-year turns (about 2 real minutes each, or press <b>End half-year</b>). Each turn: hold a <b>cabinet meeting</b>, set the <b>budget</b>, pass <b>laws</b>, run <b>tenders</b> for projects, answer <b>events</b>, and watch your <b>targets</b>.</li>
+        <li><b>🍽️ Your own restaurant (Maldives only)</b> — tap the glowing <b>Restaurant</b> button in the action bar (or ☰ Menu → My restaurant business). Choose a location in Malé, Hulhumalé, Maafushi, Addu or Fuvahmulah, set menu prices, hire staff and read your monthly profit & loss in rufiyaa. When you win, declare it or sell it — hiding it is a scandal risk.</li>
         <li><b>Re-election</b> at the end of your term. Two terms is a full career — then you retire with a final score.</li>
       </ol>
       <p class="gd-tip">💡 Turn on <b>assistant mode</b> (the Chief of Staff card): it tells you what to do next and explains terms. Tap any ⭐ to learn about stars.</p>`],

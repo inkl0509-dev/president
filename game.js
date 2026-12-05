@@ -1427,8 +1427,9 @@ function cityBar(camp) {
     return `<div class="cv-bar">
       <div class="cvb-info"><span class="ap">${'<i class="on"></i>'.repeat(c.ap)}${'<i></i>'.repeat(3 - c.ap)}</span><b>💵 ${CampMoney.fmt(c.funds)}</b><small class="muted">📍 ${reg(c.at || r.id).short}</small></div>
       <button class="btn primary cvb-end" data-act="endWeek">${c.week === c.weeks ? 'Election Day 🗳️' : 'End week →'}</button>
+      ${Restaurant.btn()}
       ${Object.entries(CAMP_ACTIONS).map(([id, a]) => `<button class="cvb" data-act="camp" data-id="${id}" title="${a.desc}" ${c.ap <= 0 || c.funds < a.cost || (id === 'promise' && !promisesLeft()) ? 'disabled' : ''}><span>${a.icon}</span>${(n => n[0].toUpperCase() + n.slice(1))(a.name.replace('Make a ', '').replace('Hold a ', ''))}<small>${a.cost ? CampMoney.fmt(a.cost) + (a.region && c.at && UI.region !== c.at ? ' + trip' : '') : id === 'fund' ? '+' + CampMoney.fmt(12) : 'free'}</small></button>`).join('')}
-      ${Restaurant.on() ? `<button class="cvb" data-act="restaurant"><span>🍽️</span>Restaurant<small>${S.rest ? Restaurant.mvr(S.rest.cash) : 'open one'}</small></button>` : ''}<button class="cvb" data-act="manifesto"><span>📜</span>Manifesto<small>${(c.newPledges || []).length}/3 pledges</small></button></div>`
+<button class="cvb" data-act="manifesto"><span>📜</span>Manifesto<small>${(c.newPledges || []).length}/3 pledges</small></button></div>`
   }
   return `<div class="cv-bar">
     ${S.pendingEvent && !UI.busy ? `<button class="btn primary cvb-end" data-act="reopenEvent" title="A decision is waiting">📰 Decide the event first →</button>` : ''}<button class="btn primary cvb-end" data-act="endTurn" ${S.pendingEvent ? 'disabled hidden' : ''}>${S.turn % TT() === 0 ? (S.term >= MAXT() ? 'Finish →' : 'End term →') : 'End half-year →'}</button>
@@ -1436,7 +1437,7 @@ function cityBar(camp) {
     <button class="cvb" data-act="cabinet" ${S.pendingEvent ? 'disabled' : ''}><span>👔</span>Cabinet<small>${S.cabinetDone && S.cabinetDone.turn === S.turn ? 'held' : 'briefings'}</small></button>
     <button class="cvb ${Experts.urgent().length ? 'alert' : ''}" data-act="experts" ${S.pendingEvent ? 'disabled' : ''} title="Ask economists, the central bank, the IMF, business and unions what to do"><span>🧠</span>Experts<small>${Experts.urgent().length ? Experts.urgent().length + ' issue' + (Experts.urgent().length > 1 ? 's' : '') : 'advice'}</small></button>
     <button class="cvb ${Advisers.urgent().length ? 'alert' : ''}" data-act="advisers" ${S.pendingEvent ? 'disabled' : ''} title="Your legal counsel, physician, foreign policy adviser, press secretary and more"><span>🧑‍💼</span>Advisers<small>${Advisers.urgent().length ? Advisers.urgent().length + ' want to see you' : 'lawyer · doctor · more'}</small></button>
-    ${Restaurant.on() ? `<button class="cvb" data-act="restaurant" title="Your private restaurant business"><span>🍽️</span>Restaurant<small>${S.rest ? (S.rest.sold ? 'sold' : Restaurant.mvr(S.rest.cash)) : 'open one'}</small></button>` : ''}
+    ${Restaurant.btn()}
     <button class="cvb" data-act="buildPick" ${S.pendingEvent ? 'disabled' : ''}><span>🏗️</span>Build<small>tender in ${reg(UI.region).short}</small></button>
     <button class="cvb" data-act="tab" data-id="laws" data-scroll="1"><span>📜</span>Bill<small>draft a law</small></button>
     <button class="cvb" data-act="presser" ${S.presser === S.turn || S.pendingEvent ? 'disabled' : ''} title="Journalists ask about current concerns; your ministers join you"><span>🎙️</span>Press<small>${S.presser === S.turn ? 'held' : 'conference'}</small></button>
@@ -1648,7 +1649,7 @@ function openMenu() {
     <button class="choice" id="mn-resume"><b>▶ Resume</b></button>
     <button class="choice" id="mn-title"><b>🏠 Save & go to title screen</b></button>
     <button class="choice" id="mn-sound"><b>🔊 Sound & music</b><span class="fx">Sound effects ${Sound.pref().fx ? 'on' : 'off'} · music ${Sound.pref().music ? 'on' : 'off'}</span></button>
-    ${Restaurant.on() ? '<button class="choice" id="mn-rest"><b>🍽️ My restaurant</b><span class="fx">Run a Maldivian restaurant: menu, staff, costs, profit — in rufiyaa</span></button>' : ''}
+    <button class="choice" id="mn-rest"><b>🍽️ My restaurant business</b><span class="fx">${Restaurant.on() ? 'Run a Maldivian restaurant: menu, staff, costs, profit — in rufiyaa' : 'Only in a Maldives game — start a new game and pick the Maldives'}</span></button>
     <button class="choice" id="mn-guide"><b>📖 How to play & tips</b><span class="fx">Winning the election, campaign money and the spending limit, governing</span></button>
     <button class="choice" id="mn-stars"><b>⭐ How to earn stars</b><span class="fx">Political capital: what earns it, what costs it, what it buys</span></button>
     <button class="choice" id="mn-gloss"><b>📖 Key terms glossary</b><span class="fx">GDP, deficit, debt, inflation, reserves, majority… explained simply</span></button>

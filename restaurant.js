@@ -327,5 +327,12 @@ const Restaurant = (() => {
       save(); open();
     });
   }
-  return { open, tick, week, onTakeOffice, on, mvr };
+  // action-bar button: glows with a NEW badge until a restaurant is opened; one-time hint
+  function btn() {
+    if (!on()) return '';
+    const r = S.rest, fresh = !r;
+    if (fresh && !S.restHint) { S.restHint = true; setTimeout(() => toast('🍽️ New: you can open your own restaurant in the Maldives — tap the glowing 🍽️ Restaurant button.', 'good'), 1500); }
+    return `<button class="cvb ${fresh ? 'rs-new' : ''}" data-act="restaurant" title="Your private restaurant business"><span>🍽️</span>Restaurant<small>${!r ? 'open one' : r.sold ? 'sold' : mvr(r.cash)}</small></button>`;
+  }
+  return { open, tick, week, onTakeOffice, on, mvr, btn };
 })();
