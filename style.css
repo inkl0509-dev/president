@@ -1036,3 +1036,19 @@ b.warn { color: #fbbf24; }
 .cvb-end[hidden] { display: none !important; }
 .clock.mini { padding: .1rem .25rem; margin-left: auto; margin-right: .3rem; background: transparent; border: 0; }
 .clock.mini .clk-s button { min-width: 36px; min-height: 36px; }
+
+/* ---------- campaign travel, expenses, story ---------- */
+.story { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; padding: 8px 12px; font-size: 13px; }
+.story > span { background: rgba(148,163,184,.1); border-radius: 999px; padding: 3px 10px; }
+.tr-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; text-align: left; margin: 8px 0; }
+.tr-opts > div { background: rgba(148,163,184,.08); border-radius: 10px; padding: 8px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+.tr-opts label { display: flex; gap: 6px; align-items: flex-start; min-height: 32px; cursor: pointer; }
+.tr-opts input { margin-top: 3px; width: 18px; height: 18px; flex: none; }
+.tr-go { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 8px; }
+.ex-t { width: 100%; border-collapse: collapse; font-size: 13px; margin: 6px 0; text-align: left; }
+.ex-t td, .ex-t th { padding: 5px 6px; border-bottom: 1px solid rgba(148,163,184,.15); }
+.ex-t td:last-child, .ex-t th:last-child { text-align: right; white-space: nowrap; }
+.ex-list { max-height: 34vh; overflow-y: auto; text-align: left; font-size: 12px; }
+.ex-list > div { display: grid; grid-template-columns: 34px 1fr auto; gap: 6px; padding: 4px 0; border-bottom: 1px solid rgba(148,163,184,.1); }
+.ex-list small { display: block; opacity: .65; }
+.warn { color: #fbbf24; }

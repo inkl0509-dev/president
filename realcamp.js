@@ -40,7 +40,7 @@ const RealCamp = (() => {
     await docModal(`<div class="rc"><div class="scene-title">🗳️ ${esc(r.body)}</div><h2>Before the campaign: the rules</h2>
       <div class="rc-grid"><div><div class="lbl">📝 Nomination</div><p>${r.nom}</p></div>
         <div><div class="lbl">⚖️ How the winner is decided</div><p>${r.system_text || 'The candidate who wins the most electoral votes across the regions wins.'}</p></div>
-        <div><div class="lbl">💰 Campaign finance</div><p>Spending is limited to <b>$${r.limit}M</b> (game estimate). Donations must be declared; anonymous or foreign donations are illegal in most countries.</p></div>
+        <div><div class="lbl">💰 Campaign finance</div><p>Spending is limited to <b>${CampMoney.fmt(r.limit)}</b> (game estimate). Every expense — travel, hotels, venues, ads, staff — is recorded; anything others pay for you counts too (in-kind). Donations must be declared; anonymous or foreign donations are illegal in most countries.</p></div>
         <div><div class="lbl">📊 Polls & media</div><p>Independent pollsters publish surveys every week. Every poll has a <b>margin of error</b>; a lead smaller than that is a statistical tie.</p></div></div>
       ${edu('Free and fair elections need an independent election body, equal rules for all candidates, transparent campaign money, a secret ballot and observers who watch the count.')}</div>`,
       [{ id: 'ok', label: '📝 File my nomination', primary: true }]);
@@ -101,14 +101,14 @@ const RealCamp = (() => {
   function raise(amount) { const c = S.camp; c.raised = (c.raised || 0) + amount; }
   function ledger() {
     const c = S.camp; if (!c) return ''; const lim = R().limit, sp = c.spent || 0, pct = Math.min(100, sp / lim * 100);
-    return `<div class="rc-led" title="Campaign finance — declared to the ${esc(R().body)}"><span>💰 Raised <b>$${Math.round(c.raised || 0)}M</b></span><span>Spent <b class="${sp > lim ? 'bad' : ''}">$${Math.round(sp)}M</b> of $${lim}M legal limit</span>
+    return `<div class="rc-led" title="Campaign finance — declared to the ${esc(R().body)}"><span>💰 Raised <b>${CampMoney.fmt(c.raised || 0)}</b></span><span>Spent <b class="${sp > lim ? 'bad' : ''}">${CampMoney.fmt(sp)}</b> of ${CampMoney.fmt(lim)} legal limit</span>
       <div class="bar"><div style="width:${pct}%;background:${pct > 90 ? '#ef4444' : pct > 70 ? '#f59e0b' : '#22c55e'}"></div></div></div>`;
   }
   async function bigDonor() {
     const c = S.camp; if (c.re || c.donorDone || c.week < 3) return false; c.donorDone = true;
     const k = await choiceModal({ icon: '💼', title: 'A tycoon offers a huge donation', mode: 'camp',
-      text: `<p>A wealthy resort and construction tycoon offers <b>$15M</b> in cash — three times the legal limit for one donor. “No paperwork needed. Just remember your friends after the election.”</p>`,
-      choices: [{ t: 'Take the money quietly', note: '+$15M now · risk of an investigation by the election body' }, { t: 'Accept only the legal maximum and declare it', note: '+$5M · clean' }, { t: 'Refuse and tell the press', note: 'Workers and youth ▲ · business ▼' }] });
+      text: `<p>A wealthy resort and construction tycoon offers <b>${CampMoney.fmt(15)}</b> in cash — three times the legal limit for one donor. “No paperwork needed. Just remember your friends after the election.”</p>`,
+      choices: [{ t: 'Take the money quietly', note: `+${CampMoney.fmt(15)} now · risk of an investigation by the election body` }, { t: 'Accept only the legal maximum and declare it', note: `+${CampMoney.fmt(5)} · clean` }, { t: 'Refuse and tell the press', note: 'Workers and youth ▲ · business ▼' }] });
     if (k === 0) { c.funds += 15; raise(15); c.illegal = (c.illegal || 0) + 1; }
     else if (k === 1) { c.funds += 5; raise(5); }
     else { c.symP.workers += 2; c.symP.youth += 2; c.symP.business -= 2; news(`${S.player.name} rejects illegal donation offer`); }

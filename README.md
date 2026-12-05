@@ -127,6 +127,16 @@ A red dot means an adviser wants to see you; the assistant reminds you too. Lega
 
 The date hangs on the wall of the president's office: a calendar (month, year, and the days of the month passing) and a clock (each month runs from 08:00 to 18:00). Pause / play / fast buttons are in the city panel's header. The **End half-year** (or **End week**) button is the first, full-width button under the city view, and on phones all action buttons are shown in a compact grid — nothing hides off the side of the screen. On phones the city panel scrolls up with the page; tap 📍 to pin it to the top instead (remembered).
 
+## 🧳 Campaign travel, expenses and the law
+
+- **Real-sized money.** The Maldives campaign is counted in thousands of dollars (start ≈ $3M, limit $4.5M), other countries in millions.
+- **Travel.** Campaigning in another region needs a trip. Each route has a fixed per-person fare (Maldives: typical domestic flight fares from Malé — e.g. $175 to Fuvahmulah, $190 to Addu; non-capital routes connect via Malé). Choose scheduled flight, charter plane, speedboat (near atolls) or bus convoy (other countries); a small team, core team or full team (bigger teams make bigger events); and who pays: the campaign pays for everyone, volunteers pay their own way (cheaper, fewer come), or a supporter's company pays — an **in-kind donation** you must declare. Hotels and meals are paid for every person the campaign covers. Weather can delay flights (an extra night).
+- **Every expense is itemised** — venue & stage, sound, security, posters, supporter transport, refreshments, ad production and airtime, weekly staff salaries and office costs — in the 🧾 Expenses panel.
+- **Enforcement.** After the vote the election body investigates: overspending is always found, hidden in-kind donations and illegal cash often are. It orders a fine of twice the excess (paid to the state treasury), forfeits illegal donations, demands corrected accounts, charges the treasurer and refers serious cases to the prosecutor; badly over the limit, a court may **annul your election**. You choose to accept, appeal or blame the treasurer.
+- **A different campaign every time.** Each campaign has its own hot issue (town halls and promises on it work 50% better), rival strategy (attack-heavy, ground game, populist or big money), battleground region (rallies there count 30% more) and a mid-campaign twist; campaign events are not repeated from earlier campaigns in the same game.
+
+All fares, prices and penalties are game estimates.
+
 ## 📖 How to play & tips
 
 Shown once before your first game ("Before you start"), and any time from the title screen, the setup screen or ☰ → How to play. Five tabs: **How to play** (the flow from candidate to retirement), **Win the election** (how the vote is decided in your country, what each campaign action does and costs, promises, attack-ad backfire, the debate, running mates), **Campaign money** (start $30M, +$3M a week, fundraisers +$12M, the legal spending limit — $45M, $60M in the US — and what happens if you overspend or take the tycoon's illegal donation: the post-election audit, a fine and scandal risk), **Governing tips** (cabinet, budget and debt crisis, targets, the 25% impeachment line, tenders, advisers, press) and **Stars**.
@@ -339,6 +349,7 @@ oil.js            oil & gas exploration, contracts and the wealth fund
 debateq.js        larger debate question pool, country questions, no repeats
 sound.js          synthesised sound effects and background music
 stars.js          the political capital explainer
+camptrip.js       campaign travel, itemised expenses, enforcement after the vote, campaign story
 guide.js          how to play, election tips, campaign money rules
 anthem.js         anthems and ceremonial music for state visits
 cabtalk.js        cabinet discussion, delegated decisions and the vice president's follow-up

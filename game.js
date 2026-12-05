@@ -361,6 +361,7 @@ function startCampaign(re) {
   c.minor = PARTIES.filter(p => p.id !== S.player.party && p.id !== S.opp.party).map(p => { const name = pick(oppNames().filter(n => !used.includes(n))); used.push(name); return { name, party: p.id, look: randomLook() }; });
   S.camp = c; S.phase = 'campaign'; UI.screen = 'campaign'; UI.walkFrom = null;
   c.raised = c.funds; c.spent = 0;
+  Story.setup(c);
   setTimeout(() => { if (S && S.camp === c && UI.screen === 'campaign') RealCamp.intro(); }, 500);
 }
 
@@ -370,23 +371,27 @@ async function campAction(id) {
   if (c.ap <= 0) return toast('No actions left — end the week.', 'bad');
   if (c.funds < A.cost) return toast('Not enough funds. Try a fundraiser.', 'bad');
   const before = nationalPoll().p, r = reg(UI.region);
+  let mult = 1;
+  if (A.region) { const t = await Trip.plan(UI.region); if (!t) return; mult = t.fx; }
+  if (c.funds < A.cost) return toast('Not enough funds left after the trip. Try a fundraiser.', 'bad');
+  if (c.story && A.region && r.id === c.story.bg) mult *= 1.3;
   if (S.online) Online.pushLive({ region: UI.region, act: A.name.replace(/^(Make a|Hold a|Run an?|Give a) /i, '') });
   let g = null;
-  if (A.group) { g = await groupPicker(id === 'promise' ? 'Make a promise to…' : 'Hold a town hall with…', id === 'promise'); if (!g) return; }
+  if (A.group) { g = await groupPicker(id === 'promise' ? 'Make a promise to…' : 'Hold a town hall with…', id === 'promise'); if (!g) return; if (c.story && g === c.story.g) mult *= 1.5; }
   switch (id) {
-    case 'rally': boost(c.rbP, r, rnd(3.5, 5), true); say(pick(RALLY_LINES).replace('{r}', r.short)); news(`${S.player.name} draws huge crowd in ${r.name}`); break;
-    case 'door': boost(c.rbP, r, rnd(1.5, 2.5), true); say(`Hi! I'm ${S.player.name.split(' ')[0]} — can I count on your vote?`); break;
-    case 'townhall': c.symP[g] += rnd(2.5, 4); say(pick(SPEECH_LINES[g])); news(`${S.player.name} holds town hall with ${GROUPS[g].name.toLowerCase()}`); break;
+    case 'rally': boost(c.rbP, r, rnd(3.5, 5) * mult, true); say(pick(RALLY_LINES).replace('{r}', r.short)); news(`${S.player.name} draws huge crowd in ${r.name}`); break;
+    case 'door': boost(c.rbP, r, rnd(1.5, 2.5) * mult, true); say(`Hi! I'm ${S.player.name.split(' ')[0]} — can I count on your vote?`); break;
+    case 'townhall': c.symP[g] += rnd(2.5, 4) * mult; say(pick(SPEECH_LINES[g])); news(`${S.player.name} holds town hall with ${GROUPS[g].name.toLowerCase()}`); break;
     case 'tv': REGIONS.forEach(x => boost(c.rbP, x, 1.6, true)); say('Our new ad is on every channel tonight!'); news(`New ${S.player.name} TV ad airs nationwide`); break;
     case 'attack':
       GK.forEach(k => c.symO[k] -= 2.2);
       if (Math.random() < .3) { GK.forEach(k => c.symP[k] -= 1.5); news(`Backlash! Voters call ${S.player.name}'s attack ad “too negative”`); toast('The attack ad backfired!', 'bad'); }
       else news(`Attack ad on ${S.opp.name} hits hard`);
       say(`${S.opp.name} has no plan for this country!`); break;
-    case 'fund': c.funds += 12; RealCamp.raise(12); c.symP.business += 1; c.symP.workers -= 1; say('Thank you all for your generous support!'); break;
-    case 'promise': c.symP[g] += 6; c.newPromises.push(g); say(`I promise: ${PROMISES[g].text.toLowerCase()}!`); news(`${S.player.name} promises to ${PROMISES[g].text.toLowerCase()}`); break;
+    case 'fund': c.funds += 12; RealCamp.raise(12); c.funds -= .6; RealCamp.spend(.6); Expenses.itemize('fund', .6); c.symP.business += 1; c.symP.workers -= 1; say('Thank you all for your generous support!'); break;
+    case 'promise': c.symP[g] += 6 * mult; c.newPromises.push(g); say(`I promise: ${PROMISES[g].text.toLowerCase()}!`); news(`${S.player.name} promises to ${PROMISES[g].text.toLowerCase()}`); break;
   }
-  c.ap--; c.funds -= A.cost; RealCamp.spend(A.cost);
+  c.ap--; c.funds -= A.cost; RealCamp.spend(A.cost); if (A.cost) Expenses.itemize(id, A.cost, A.region ? r.short : '');
   const d = nationalPoll().p - before;
   if (Math.abs(d) >= 0.05) toast(`National poll ${sign(d)}%`, d >= 0 ? 'good' : 'bad');
   save(); render();
@@ -402,17 +407,21 @@ function applyCampFx(fx) {
   if (fx.oAll) GK.forEach(g => c.symO[g] += fx.oAll);
   if (fx.funds) c.funds = Math.max(0, c.funds + fx.funds);
   if (fx.rb) for (const r in fx.rb) c.rbP[r] += fx.rb[r];
+  if (fx.bg && c.story) c.rbP[c.story.bg] += fx.bg;
+  if (fx.funds && fx.funds < 0) { RealCamp.spend(-fx.funds); Expenses.add('Events', 'Unplanned campaign costs', CampMoney.usd(-fx.funds)); }
   if (fx.risk && Math.random() < fx.risk.chance) { applyCampFx(fx.risk.fx); news(fx.risk.news); toast(fx.risk.news, 'bad'); }
 }
 
 function opponentTurn() {
   const c = S.camp, moves = [];
+  const st = Story.style(c), [pr, pg] = [st.p[0], st.p[0] + st.p[1]];
   for (let i = 0; i < 3; i++) {
     const x = Math.random();
-    if (x < .55) {
-      const r = [...REGIONS].sort((a, b) => Math.abs(poll(a).share - .5) / a.pop - Math.abs(poll(b).share - .5) / b.pop)[0];
+    if (st.tv && i === 0 && Math.random() < .5) { REGIONS.forEach(r => boost(c.rbO, r, 1.2, false)); moves.push('floods TV with ads'); continue; }
+    if (x < pr) {
+      const r = c.story && Math.random() < .4 ? reg(c.story.bg) : [...REGIONS].sort((a, b) => Math.abs(poll(a).share - .5) / a.pop - Math.abs(poll(b).share - .5) / b.pop)[0];
       boost(c.rbO, r, rnd(3, 4.2), false); c.oppAt = r.id; moves.push(`rallies in ${r.name}`);
-    } else if (x < .85) {
+    } else if (x < pg) {
       const g = [...GK].sort((a, b) => (c.symP[b] - c.symO[b]) - (c.symP[a] - c.symO[a]))[0];
       c.symO[g] += rnd(2, 3); moves.push(`courts ${GROUPS[g].name.toLowerCase()}`);
     } else { GK.forEach(g => c.symP[g] -= 1); moves.push('runs attack ads against you'); }
@@ -468,9 +477,8 @@ function startCampaignMinors(c) {
 
 async function campEvent() {
   const c = S.camp;
-  const pool = CAMP_EVENTS.filter(e => !c.usedEvents.includes(e.id));
-  if (!pool.length) return;
-  const ev = pick(pool); c.usedEvents.push(ev.id);
+  const ev = CampEvents.pickEvent(c);
+  if (!ev) return;
   const k = await choiceModal({ ...ev, mode: 'camp' });
   applyCampFx(ev.choices[k].fx);
 }
@@ -484,6 +492,7 @@ async function endWeek() {
     else if (!c.re && !c.donorDone && c.week >= 3 && Math.random() < .6) await RealCamp.bigDonor();
     else if (Math.random() < .55) await campEvent();
     RealCamp.poll();
+    Expenses.weekly();
     c.week++; c.ap = 3; c.funds += 3; RealCamp.raise(3);
     if (c.week > c.weeks) { c.week = c.weeks; save(); await RealCamp.electionDay(); electionNight(); return; }
     save(); render();
@@ -569,8 +578,8 @@ function leaveCoalition(pid) {
 async function afterElection() {
   const t = electionTotals(), re = S.elec.re;
   if (t.runoff && !(S.online && !re)) return RealCamp.runoff();
-  const aud = RealCamp.audit(); if (aud) setTimeout(() => toast('⚖️ ' + aud, 'bad'), 1500);
   S.lastElection = { evP: t.evP, evO: t.evO, pvShare: t.pv / (t.pv + t.ov) * 100 };
+  if (!(S.online && !re)) { const law = await CampLaw.enforce(t.win); if (law === 'annulled') return gameOver('annulled'); }
   if (S.online && !re) {               // online game: the best vote share among players wins
     if (!S.online.result) return Online.reportResult(t);
     t.win = S.online.result === 'won';
@@ -832,6 +841,7 @@ async function turnStart() {
   const run = ++turnStartRun;
   try {
   Qual.onGovern();
+  if (S.pcPenalty) { S.pc = Math.max(0, S.pc - S.pcPenalty); S.pcPenalty = 0; }
   await Targets.choose();
   await CabTalk.followUp();
   let ev;
@@ -938,7 +948,7 @@ function legacy(reason) {
   const statsAvg = S.stats ? avg(SK.map(k => S.stats[k])) : 0;
   const dev = S.stats ? devIndex() : 0;
   let score;
-  if (reason === 'lost-first') score = Math.round((S.lastElection ? S.lastElection.pvShare : 0) * 10);
+  if (reason === 'lost-first' || (reason === 'annulled' && !S.stats)) score = Math.round((S.lastElection ? S.lastElection.pvShare : 0) * 10);
   else {
     score = Math.round(avgAp * 8 + statsAvg * 4 + dev * 5 + (S.gdp - 100) * 6 + S.built * 15 + kept * 60 - broken * 40 + S.served * 30 * 8 / TT() - Math.max(0, debtPct() - Math.max(60, (S.debtSoft || 80) - 20)) * 6);
     score += (S.tgDone || 0) * 150;
@@ -947,6 +957,7 @@ function legacy(reason) {
   }
   let title;
   if (reason === 'lost-first') title = 'The President Who Never Was';
+  else if (reason === 'annulled') title = 'Victory Annulled';
   else if (reason === 'impeached') title = 'Impeached & Disgraced';
   else if (reason === 'lost-re') title = score >= 1200 ? 'One-Term Wonder' : 'Voted Out';
   else title = score >= 2400 ? 'Legendary Statesman' : score >= 1900 ? 'Respected Leader' : score >= 1400 ? 'Steady Hand' : 'Forgettable Leader';
@@ -997,7 +1008,7 @@ function renderTop() {
   if (!S || UI.screen === 'title' || UI.screen === 'setup' || UI.screen === 'hall' || UI.screen === 'online') { t.innerHTML = ''; return; }
   if (S.phase === 'campaign' && S.camp) {
     const c = S.camp;
-    t.innerHTML = chip('🗓️', `Week ${c.week}/${c.weeks}`) + chip('💵', `$${Math.round(c.funds)}M`) + chip('⚡', `${c.ap} actions`);
+    t.innerHTML = chip('🗓️', `Week ${c.week}/${c.weeks}`) + chip('💵', CampMoney.fmt(c.funds)) + chip('⚡', `${c.ap} actions`);
   } else if (S.ga && S.phase === 'govern') {
     const a = approval();
     t.innerHTML = chip('👍', fmt(a) + '%', a < 35 ? 'bad' : a > 55 ? 'good' : '') + chip('🏦', bigMoney(gdpReal())) + chip('📉', `Debt ${fmt(debtPct())}%`, debtPct() > 100 ? 'bad' : '') + chip('💹', `Infl ${fmt(S.infl || 0, 1)}%`, (S.infl || 0) > (S.inflTarget || 3) + 3 ? 'bad' : '') + chip('⭐', `${S.pc} PC`);
@@ -1197,6 +1208,7 @@ function renderCampaign() {
     ${RealCamp.two() ? `<div class="ev">${esc(RealCamp.rules().body)} · two-round system: more than <b>50%</b> of valid votes wins, otherwise a runoff${c.runoff ? ' — <b>this is the runoff</b>' : ''}</div>` : `<div class="ev">Projected ${ROLE.ev}: <b style="color:${pp.color}">${np.evP}</b> – <b style="color:${op.color}">${np.evO}</b> <span class="muted">· 51 to win</span></div>`}
     <div class="rc-row">${RealCamp.pollCard()}${RealCamp.ledger()}</div>${S.vp ? `<p class="muted small center">🤝 Running mate: <b>${esc(S.vp.name)}</b> — ${esc(S.vp.d)}</p>` : ''}
   </div>
+  ${Story.banner()}
   ${Qual.termCard() ? `<div class="card cos-camp">${Qual.termCard()}</div>` : ''}
   ${cityCard()}
   <div class="grid3">
@@ -1411,9 +1423,9 @@ function cityBar(camp) {
   if (camp) {
     const c = S.camp, r = reg(UI.region);
     return `<div class="cv-bar">
-      <div class="cvb-info"><span class="ap">${'<i class="on"></i>'.repeat(c.ap)}${'<i></i>'.repeat(3 - c.ap)}</span><b>💵 $${Math.round(c.funds)}M</b><small class="muted">in ${r.short}</small></div>
+      <div class="cvb-info"><span class="ap">${'<i class="on"></i>'.repeat(c.ap)}${'<i></i>'.repeat(3 - c.ap)}</span><b>💵 ${CampMoney.fmt(c.funds)}</b><small class="muted">📍 ${reg(c.at || r.id).short}</small></div>
       <button class="btn primary cvb-end" data-act="endWeek">${c.week === c.weeks ? 'Election Day 🗳️' : 'End week →'}</button>
-      ${Object.entries(CAMP_ACTIONS).map(([id, a]) => `<button class="cvb" data-act="camp" data-id="${id}" title="${a.desc}" ${c.ap <= 0 || c.funds < a.cost || (id === 'promise' && !promisesLeft()) ? 'disabled' : ''}><span>${a.icon}</span>${(n => n[0].toUpperCase() + n.slice(1))(a.name.replace('Make a ', '').replace('Hold a ', ''))}<small>${a.cost ? '$' + a.cost + 'M' : 'free'}</small></button>`).join('')}
+      ${Object.entries(CAMP_ACTIONS).map(([id, a]) => `<button class="cvb" data-act="camp" data-id="${id}" title="${a.desc}" ${c.ap <= 0 || c.funds < a.cost || (id === 'promise' && !promisesLeft()) ? 'disabled' : ''}><span>${a.icon}</span>${(n => n[0].toUpperCase() + n.slice(1))(a.name.replace('Make a ', '').replace('Hold a ', ''))}<small>${a.cost ? CampMoney.fmt(a.cost) + (a.region && c.at && UI.region !== c.at ? ' + trip' : '') : id === 'fund' ? '+' + CampMoney.fmt(12) : 'free'}</small></button>`).join('')}
       <button class="cvb" data-act="manifesto"><span>📜</span>Manifesto<small>${(c.newPledges || []).length}/3 pledges</small></button></div>`
   }
   return `<div class="cv-bar">
@@ -1501,14 +1513,14 @@ function renderGovern() {
 }
 function renderOver() {
   const R = S.result;
-  const head = { 'lost-first': ['🗳️', 'You lost the election'], 'impeached': ['⚖️', 'Removed from office'], 'lost-re': ['📦', 'Voted out after one term'], 'retired': ['🎖️', 'Two terms complete!'] }[R.reason];
+  const head = { 'lost-first': ['🗳️', 'You lost the election'], 'impeached': ['⚖️', 'Removed from office'], 'lost-re': ['📦', 'Voted out after one term'], 'retired': ['🎖️', 'Two terms complete!'], 'annulled': ['⚖️', 'The court annulled your election'] }[R.reason];
   const m = R.reason === 'retired' ? 1 : R.reason === 'lost-re' && R.score >= 1200 ? 0 : -1;
   return `<div class="card over">
     <div class="m-icon">${head[0]}</div><div class="kicker center">${head[1]}</div>
     ${avatarSVG(S.player.look, m, 140, 'float')}
     <h1 class="legacy-title">${R.title}</h1>
     <div class="score">Legacy score <b>${R.score}</b></div>
-    ${R.reason !== 'lost-first' ? `<div class="report">
+    ${R.reason !== 'lost-first' && S.stats && S.housing ? `<div class="report">
       <div><span>Half-years in office</span><b>${R.served}</b></div>
       <div><span>Average approval</span><b>${fmt(R.avgAp)}%</b></div>
       <div><span>Development</span><b>${devLevel(R.dev)} (${fmt(R.dev)})</b></div>
@@ -1582,6 +1594,7 @@ const ACT = {
   targets: () => Targets.details(),
   advisers: () => Advisers.office(),
   stars: () => Stars.open(),
+  campExp: () => Expenses.panel(),
   presser: () => Presser.run(),
   qtime: () => QTime.run(),
   oil: d => Oil.act(d.id),

@@ -35,17 +35,17 @@ const Guide = (() => {
         <li>👥 <b>Running mate</b> (where there is one): choose someone who is strong where you are weak.</li>
         <li>⏱️ Never waste actions — <b>use all 3 every week</b>.</li>
       </ul>`],
-    money: ['💰 Campaign money', () => { const r = R(); return `
+    money: ['💰 Campaign money', () => { const r = R(), F = v => typeof CampMoney !== 'undefined' ? CampMoney.fmt(v) : '$' + v + 'M'; return `
       <div class="gd-nums">
-        <div><span>You start with</span><b>$30M</b><small>re-election: $25M + half your approval</small></div>
-        <div><span>Every week</span><b>+$3M</b><small>small donations</small></div>
-        <div><span>Fundraiser</span><b>+$12M</b><small>uses 1 action · business ▲ workers ▼</small></div>
-        <div><span>Legal spending limit</span><b>$${r.limit}M</b><small>for the whole campaign</small></div>
+        <div><span>You start with</span><b>${F(30)}</b><small>re-election: ${F(25)} + a bonus for approval</small></div>
+        <div><span>Every week</span><b>+${F(3)}</b><small>small donations · staff & office cost ${F(.6)}</small></div>
+        <div><span>Fundraiser</span><b>+${F(12)}</b><small>uses 1 action · business ▲ workers ▼</small></div>
+        <div><span>Legal spending limit</span><b>${F(r.limit)}</b><small>for the whole campaign</small></div>
       </div>
-      <p><b>How much can you spend?</b> You can only spend money you have — if funds run out, actions are blocked until you raise more. The law also caps total campaign spending at <b>$${r.limit}M</b>. The 💰 bar on the campaign screen shows spent vs the limit (it turns red near the limit).</p>
-      <p><b>What if you spend more than $${r.limit}M?</b> Nothing stops you during the campaign — but after the vote ${esc(r.body)} <b>audits your accounts</b>. Overspending is found, your party is <b>fined</b>, it makes the news, and your <b>scandal risk</b> rises as you start governing. A scandal that breaks later costs <b>⭐2</b> and support from every group.</p>
+      <p><b>How much can you spend?</b> You can only spend money you have — if funds run out, actions are blocked until you raise more. The law also caps total campaign spending at <b>${F(r.limit)}</b>. The 💰 bar on the campaign screen shows spent vs the limit (it turns red near the limit).</p>
+      <p><b>What if you spend more than ${F(r.limit)}?</b> After the vote ${esc(r.body)} <b>investigates and acts</b>: a fine of twice the excess paid to the state, illegal donations forfeited, corrected accounts, the treasurer charged, and in serious cases a referral to the prosecutor and a <b>court petition to annul your election</b>. You choose how to respond: accept, appeal, or blame the treasurer.</p><p><b>Travel:</b> campaigning in another region means a trip. Ticket prices per route are fixed; you pay flights, hotel and meals for everyone you take. Volunteers can pay their own way (fewer come). If a supporter pays, it is an in-kind donation that must be declared — hiding it is illegal.</p>
       <p><b>The tempting donor:</b> at some point a tycoon may offer a large cash donation “with no paperwork” — far above the legal cap. Taking it gives you money now; there is about a <b>55% chance</b> the audit finds it, which adds a big scandal risk. Declining is the clean choice.</p>
-      <p class="gd-tip">💡 Plan: about <b>$5M a week</b> keeps you under the limit. Spend more on the last 2–3 weeks, when voters decide.</p>`; }],
+      <p class="gd-tip">💡 Plan: about <b>${F(5)} a week</b> keeps you under the limit. Spend more on the last 2–3 weeks, when voters decide.</p>`; }],
     govern: ['🏛️ Governing tips', () => `
       <ul class="gd-list">
         <li>👔 Start every half-year with a <b>cabinet meeting</b>. Question ministers before agreeing; they carry out the decision and report back.</li>
