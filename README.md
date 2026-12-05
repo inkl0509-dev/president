@@ -187,6 +187,19 @@ The debate pool now has many more questions, plus country questions (Maldives: M
 
 **Targets.** At the start of each term you publish targets. A balanced budget or surplus is always required; choose up to 3 more (debt below a level, inflation 1–5%, lower unemployment, growth, enough electricity, reserves of 3 months in pegged countries, housing, health, approval). A target is achieved when met for a full year (two half-years in a row): ⭐+2, more public trust and +150 points in your final score. Missed targets at the end of the term cost trust. The 🎯 strip shows live progress; **Details** explains how to reach each one.
 
+## 🍽️ Restaurant (Maldives, MVR)
+
+Many Maldivian politicians also own a business. When you play the Maldives, you can open a restaurant at the start of the campaign. It then trades every month of game time.
+
+- **Opening:** pick a location (Malé Majeedhee Magu, a Malé harbour food-court unit, Hulhumalé, a Maafushi guesthouse island or Addu City), a fit-out and an optional 9% SME bank loan. You start with MVR 450,000 of savings.
+- **Menu & prices:** ten Maldivian dishes, including mas huni, garudhiya, mas riha, reef fish and hedhikaa. Raise or lower prices and watch food cost %, margin and plates sold. Each bill adds a 10% service charge (paid to staff) and 8% GST (paid to MIRA).
+- **Staff:** hire Maldivian or foreign staff. Maldivians cost the wage plus 7% pension. Foreign workers also cost housing, meals, the MVR 350/month work permit, the quota fee and the air ticket. Kitchen and floor capacity limit how many guests you can serve. Letting someone go costs one month's notice pay.
+- **Profit & loss:** a real income statement covering sales, ingredients (with waste), salaries, pension, rent, electricity on STELCO business rates, water, gas, card fees, delivery commission, upkeep and loan interest. Business income tax is 0% up to MVR 500,000 a year and 15% above that.
+- **Seasons & events:** Ramazan (dated by year), the tourist high season (Dec–Apr), bad weather pushing up fish prices, Health Protection Agency inspections, power cuts, a new rival café, a food blogger's praise, staff leaving for resort jobs and freezer breakdowns.
+- **Conflict of interest:** when you take office, you either declare the restaurant and hand it to a manager, sell it, or keep running it yourself (which raises scandal risk).
+
+Tax, wage, fee and tariff rules and the sample rents are real. Menu prices, food costs and footfall are game estimates.
+
 ## Learning to govern
 
 - **📊 Impact of every decision**: laws, budget changes, tenders, loans, expert options, cabinet advice and events each show
@@ -350,6 +363,7 @@ debateq.js        larger debate question pool, country questions, no repeats
 sound.js          synthesised sound effects and background music
 stars.js          the political capital explainer
 camptrip.js       campaign travel, itemised expenses, enforcement after the vote, campaign story
+restaurant.js     restaurant business: location, menu, staff, P&L with real Maldivian taxes and fees
 guide.js          how to play, election tips, campaign money rules
 anthem.js         anthems and ceremonial music for state visits
 cabtalk.js        cabinet discussion, delegated decisions and the vice president's follow-up

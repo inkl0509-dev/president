@@ -138,7 +138,7 @@ function clockTick() {
   const m0 = Clock.month(); S.clk = (S.clk || 0) + sp;
   if (S.clk >= SEC_PER_MONTH * 6) { S.clk = SEC_PER_MONTH * 6 - 1; toast(`📅 ${Clock.label()} is over — time for the half-year review.`, 'good'); endTurn(); return; }
   const m1 = Clock.month();
-  if (m1 !== m0) { toast(`📅 ${Clock.label()}`, 'good'); if (m1 === 5) toast('⏳ Last month of the half-year. The budget review comes at the end of this month.'); save(); }
+  if (m1 !== m0) { Restaurant.tick(); toast(`📅 ${Clock.label()}`, 'good'); if (m1 === 5) toast('⏳ Last month of the half-year. The budget review comes at the end of this month.'); save(); }
   paintClock();
 }
 setInterval(clockTick, 1000);
@@ -492,7 +492,7 @@ async function endWeek() {
     else if (!c.re && !c.donorDone && c.week >= 3 && Math.random() < .6) await RealCamp.bigDonor();
     else if (Math.random() < .55) await campEvent();
     RealCamp.poll();
-    Expenses.weekly();
+    Expenses.weekly(); Restaurant.week();
     c.week++; c.ap = 3; c.funds += 3; RealCamp.raise(3);
     if (c.week > c.weeks) { c.week = c.weeks; save(); await RealCamp.electionDay(); electionNight(); return; }
     save(); render();
@@ -843,6 +843,7 @@ async function turnStart() {
   Qual.onGovern();
   if (S.pcPenalty) { S.pc = Math.max(0, S.pc - S.pcPenalty); S.pcPenalty = 0; }
   await Targets.choose();
+  await Restaurant.onTakeOffice();
   await CabTalk.followUp();
   let ev;
   if (debtPct() > (S.crisisAt || 120) && !(S.crisisTurn && S.turn - S.crisisTurn < 4)) { ev = DEBT_EVENT; S.crisisTurn = S.turn; }
@@ -907,6 +908,7 @@ async function endTurn() {
       await infoModal('🗳️', 'Election season!', `<p>Your term is ending. <b>${esc(S.opp.name)}</b> of the ${partyById(S.opp.party).name} wants your job. Parliament is up for election too.</p><p>Your approval of <b>${fmt(ap)}%</b> sets your starting position. Projects you built help you in those regions. Broken promises will cost you.</p>`, 'Start re-election campaign');
       startCampaign(true); say('Four more years? Let\'s earn it.'); save(); render(); return;
     }
+    Restaurant.tick(true);
     S.turn++; S.lawThisTurn = false; S.pendingEvent = true; save();
     UI.busy = false; render();
     turnStart().then(scrollToCity);   // not awaited, so a lost window can never leave the game stuck as busy
@@ -1426,7 +1428,7 @@ function cityBar(camp) {
       <div class="cvb-info"><span class="ap">${'<i class="on"></i>'.repeat(c.ap)}${'<i></i>'.repeat(3 - c.ap)}</span><b>💵 ${CampMoney.fmt(c.funds)}</b><small class="muted">📍 ${reg(c.at || r.id).short}</small></div>
       <button class="btn primary cvb-end" data-act="endWeek">${c.week === c.weeks ? 'Election Day 🗳️' : 'End week →'}</button>
       ${Object.entries(CAMP_ACTIONS).map(([id, a]) => `<button class="cvb" data-act="camp" data-id="${id}" title="${a.desc}" ${c.ap <= 0 || c.funds < a.cost || (id === 'promise' && !promisesLeft()) ? 'disabled' : ''}><span>${a.icon}</span>${(n => n[0].toUpperCase() + n.slice(1))(a.name.replace('Make a ', '').replace('Hold a ', ''))}<small>${a.cost ? CampMoney.fmt(a.cost) + (a.region && c.at && UI.region !== c.at ? ' + trip' : '') : id === 'fund' ? '+' + CampMoney.fmt(12) : 'free'}</small></button>`).join('')}
-      <button class="cvb" data-act="manifesto"><span>📜</span>Manifesto<small>${(c.newPledges || []).length}/3 pledges</small></button></div>`
+      ${Restaurant.on() ? `<button class="cvb" data-act="restaurant"><span>🍽️</span>Restaurant<small>${S.rest ? Restaurant.mvr(S.rest.cash) : 'open one'}</small></button>` : ''}<button class="cvb" data-act="manifesto"><span>📜</span>Manifesto<small>${(c.newPledges || []).length}/3 pledges</small></button></div>`
   }
   return `<div class="cv-bar">
     ${S.pendingEvent && !UI.busy ? `<button class="btn primary cvb-end" data-act="reopenEvent" title="A decision is waiting">📰 Decide the event first →</button>` : ''}<button class="btn primary cvb-end" data-act="endTurn" ${S.pendingEvent ? 'disabled hidden' : ''}>${S.turn % TT() === 0 ? (S.term >= MAXT() ? 'Finish →' : 'End term →') : 'End half-year →'}</button>
@@ -1434,6 +1436,7 @@ function cityBar(camp) {
     <button class="cvb" data-act="cabinet" ${S.pendingEvent ? 'disabled' : ''}><span>👔</span>Cabinet<small>${S.cabinetDone && S.cabinetDone.turn === S.turn ? 'held' : 'briefings'}</small></button>
     <button class="cvb ${Experts.urgent().length ? 'alert' : ''}" data-act="experts" ${S.pendingEvent ? 'disabled' : ''} title="Ask economists, the central bank, the IMF, business and unions what to do"><span>🧠</span>Experts<small>${Experts.urgent().length ? Experts.urgent().length + ' issue' + (Experts.urgent().length > 1 ? 's' : '') : 'advice'}</small></button>
     <button class="cvb ${Advisers.urgent().length ? 'alert' : ''}" data-act="advisers" ${S.pendingEvent ? 'disabled' : ''} title="Your legal counsel, physician, foreign policy adviser, press secretary and more"><span>🧑‍💼</span>Advisers<small>${Advisers.urgent().length ? Advisers.urgent().length + ' want to see you' : 'lawyer · doctor · more'}</small></button>
+    ${Restaurant.on() ? `<button class="cvb" data-act="restaurant" title="Your private restaurant business"><span>🍽️</span>Restaurant<small>${S.rest ? (S.rest.sold ? 'sold' : Restaurant.mvr(S.rest.cash)) : 'open one'}</small></button>` : ''}
     <button class="cvb" data-act="buildPick" ${S.pendingEvent ? 'disabled' : ''}><span>🏗️</span>Build<small>tender in ${reg(UI.region).short}</small></button>
     <button class="cvb" data-act="tab" data-id="laws" data-scroll="1"><span>📜</span>Bill<small>draft a law</small></button>
     <button class="cvb" data-act="presser" ${S.presser === S.turn || S.pendingEvent ? 'disabled' : ''} title="Journalists ask about current concerns; your ministers join you"><span>🎙️</span>Press<small>${S.presser === S.turn ? 'held' : 'conference'}</small></button>
@@ -1595,6 +1598,7 @@ const ACT = {
   advisers: () => Advisers.office(),
   stars: () => Stars.open(),
   campExp: () => Expenses.panel(),
+  restaurant: () => Restaurant.open(),
   presser: () => Presser.run(),
   qtime: () => QTime.run(),
   oil: d => Oil.act(d.id),
@@ -1644,6 +1648,7 @@ function openMenu() {
     <button class="choice" id="mn-resume"><b>▶ Resume</b></button>
     <button class="choice" id="mn-title"><b>🏠 Save & go to title screen</b></button>
     <button class="choice" id="mn-sound"><b>🔊 Sound & music</b><span class="fx">Sound effects ${Sound.pref().fx ? 'on' : 'off'} · music ${Sound.pref().music ? 'on' : 'off'}</span></button>
+    ${Restaurant.on() ? '<button class="choice" id="mn-rest"><b>🍽️ My restaurant</b><span class="fx">Run a Maldivian restaurant: menu, staff, costs, profit — in rufiyaa</span></button>' : ''}
     <button class="choice" id="mn-guide"><b>📖 How to play & tips</b><span class="fx">Winning the election, campaign money and the spending limit, governing</span></button>
     <button class="choice" id="mn-stars"><b>⭐ How to earn stars</b><span class="fx">Political capital: what earns it, what costs it, what it buys</span></button>
     <button class="choice" id="mn-gloss"><b>📖 Key terms glossary</b><span class="fx">GDP, deficit, debt, inflation, reserves, majority… explained simply</span></button>
@@ -1653,6 +1658,7 @@ function openMenu() {
     ${S && S.phase !== 'over' ? '<button class="choice" id="mn-quit"><b>🗑️ Abandon this game</b><span class="fx">Deletes your saved progress</span></button>' : ''}</div>`);
   $('#mn-resume', m).onclick = closeModal;
   $('#mn-sound', m).onclick = () => { closeModal(); Sound.panel(); };
+  const mr = $('#mn-rest', m); if (mr) mr.onclick = () => { closeModal(); Restaurant.open(); };
   $('#mn-guide', m).onclick = () => { closeModal(); Guide.open(); };
   $('#mn-stars', m).onclick = () => { closeModal(); Stars.open(); };
   $('#mn-gloss', m).onclick = () => { closeModal(); Qual.glossary(); };
